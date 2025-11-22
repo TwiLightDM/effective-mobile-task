@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:17
+    container_name: postgres_db
+    hostname: database
+    ports:
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    env_file:
+      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  back:
+    build:
+      context: .
+    container_name: go_back
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  pgdata:

@@ -1,0 +1,9 @@
+database:
+  host_database: "db"
+  port_database: "5432"
+  user: "postgres_user"
+  password: "superStrongPassword"
+  db_name: "effective_mobile_task"
+http:
+  host: "0.0.0.0"
+  port: "8080"
