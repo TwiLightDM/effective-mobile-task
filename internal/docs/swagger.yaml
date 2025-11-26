@@ -63,6 +63,17 @@ paths:
   /subscriptions:
     get:
       description: Get all subscriptions
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page size
+        in: query
+        name: size
+        type: integer
       produces:
       - application/json
       responses:
@@ -105,6 +116,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       summary: Create a subscription
       tags:
       - subscriptions
@@ -122,6 +139,18 @@ paths:
           description: No Content
         "400":
           description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
           schema:
             additionalProperties:
               type: string
@@ -146,6 +175,12 @@ paths:
             $ref: '#/definitions/entities.SubscriptionResponse'
         "400":
           description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
           schema:
             additionalProperties:
               type: string
@@ -188,6 +223,18 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       summary: Update subscription
       tags:
       - subscriptions
@@ -203,6 +250,16 @@ paths:
       - description: Service name
         in: path
         name: service_name
+        required: true
+        type: string
+      - description: Start date (MM-YYYY)
+        in: query
+        name: start_date
+        required: true
+        type: string
+      - description: End date (MM-YYYY)
+        in: query
+        name: end_date
         required: true
         type: string
       produces:
@@ -230,6 +287,17 @@ paths:
   /users:
     get:
       description: Get all users
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page size
+        in: query
+        name: size
+        type: integer
       produces:
       - application/json
       responses:
@@ -299,6 +367,18 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       summary: Delete user
       tags:
       - users
@@ -319,6 +399,12 @@ paths:
             $ref: '#/definitions/entities.UserResponse'
         "400":
           description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
           schema:
             additionalProperties:
               type: string
@@ -357,6 +443,18 @@ paths:
             $ref: '#/definitions/entities.UserResponse'
         "400":
           description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
           schema:
             additionalProperties:
               type: string

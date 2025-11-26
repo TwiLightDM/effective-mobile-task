@@ -8,6 +8,7 @@ import (
 type Config struct {
 	Http     Http     `mapstructure:"http"`
 	Database Database `mapstructure:"database"`
+	Logger   Loger    `mapstructure:"logger"`
 }
 
 type Http struct {
@@ -21,6 +22,10 @@ type Database struct {
 	User         string `mapstructure:"user"`
 	Password     string `mapstructure:"password"`
 	DbName       string `mapstructure:"db_name"`
+}
+
+type Loger struct {
+	Level string `mapstructure:"level"`
 }
 
 func New() (*Config, error) {

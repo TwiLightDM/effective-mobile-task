@@ -1,5 +1,5 @@
 create table subscriptions(
-    id uuid primary key default uuid_generate_v4(),
+    id uuid primary key,
     service_name varchar(50) not null,
     price int not null,
     start_date date not null,

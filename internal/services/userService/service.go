@@ -8,7 +8,7 @@ import (
 
 type UserService interface {
 	CreateUser(user entities.UserRequest) (entities.UserResponse, error)
-	ReadAllUsers() ([]entities.UserResponse, error)
+	ReadAllUsers(page, size int) ([]entities.UserResponse, error)
 	ReadUserById(id string) (entities.UserResponse, error)
 	UpdateUser(id string, user entities.UserRequest) (entities.UserResponse, error)
 	DeleteUser(id string) error
@@ -35,9 +35,8 @@ func (s userService) CreateUser(request entities.UserRequest) (entities.UserResp
 		Password: request.Password,
 	}
 
-	err := s.repo.CreateUser(user)
-	if err != nil {
-		s.logger.Error("Failed to create user", zap.Error(err), zap.Any("user", user))
+	if err := s.repo.CreateUser(user); err != nil {
+		s.logger.Error("Failed to create user", zap.Any("user", user), zap.Error(err))
 		return entities.UserResponse{}, err
 	}
 
@@ -47,27 +46,27 @@ func (s userService) CreateUser(request entities.UserRequest) (entities.UserResp
 		Password: user.Password,
 	}
 
-	s.logger.Info("User created successfully", zap.Any("response", response))
+	s.logger.Info("User created successfully", zap.String("id", response.Id), zap.String("login", response.Login))
 	return response, nil
 }
 
-func (s userService) ReadAllUsers() ([]entities.UserResponse, error) {
-	s.logger.Info("Reading all users")
+func (s userService) ReadAllUsers(page, size int) ([]entities.UserResponse, error) {
+	s.logger.Info("Reading all users", zap.Int("page", page), zap.Int("size", size))
+	offset := (page - 1) * size
 
-	users, err := s.repo.ReadAllUsers()
+	users, err := s.repo.ReadAllUsers(size, offset)
 	if err != nil {
 		s.logger.Error("Failed to read all users", zap.Error(err))
-		return []entities.UserResponse{}, err
+		return nil, err
 	}
 
 	response := make([]entities.UserResponse, 0, len(users))
 	for _, user := range users {
-		res := entities.UserResponse{
+		response = append(response, entities.UserResponse{
 			Id:       user.Id,
 			Login:    user.Login,
 			Password: user.Password,
-		}
-		response = append(response, res)
+		})
 	}
 
 	s.logger.Info("All users read successfully", zap.Int("count", len(response)))
@@ -75,11 +74,11 @@ func (s userService) ReadAllUsers() ([]entities.UserResponse, error) {
 }
 
 func (s userService) ReadUserById(id string) (entities.UserResponse, error) {
-	s.logger.Info("Reading user by id", zap.String("id", id))
+	s.logger.Info("Reading user by ID", zap.String("id", id))
 
 	user, err := s.repo.ReadUserById(id)
 	if err != nil {
-		s.logger.Error("Failed to read user by id", zap.String("id", id), zap.Error(err))
+		s.logger.Error("Failed to read user by ID", zap.String("id", id), zap.Error(err))
 		return entities.UserResponse{}, err
 	}
 
@@ -89,7 +88,7 @@ func (s userService) ReadUserById(id string) (entities.UserResponse, error) {
 		Password: user.Password,
 	}
 
-	s.logger.Info("User read successfully", zap.Any("response", response))
+	s.logger.Info("User read successfully", zap.String("id", response.Id), zap.String("login", response.Login))
 	return response, nil
 }
 
@@ -113,15 +112,14 @@ func (s userService) UpdateUser(id string, request entities.UserRequest) (entiti
 		Password: user.Password,
 	}
 
-	s.logger.Info("User updated successfully", zap.Any("response", response))
+	s.logger.Info("User updated successfully", zap.String("id", response.Id), zap.String("login", response.Login))
 	return response, nil
 }
 
 func (s userService) DeleteUser(id string) error {
 	s.logger.Info("Deleting user", zap.String("id", id))
 
-	err := s.repo.DeleteUser(id)
-	if err != nil {
+	if err := s.repo.DeleteUser(id); err != nil {
 		s.logger.Error("Failed to delete user", zap.String("id", id), zap.Error(err))
 		return err
 	}
